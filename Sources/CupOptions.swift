@@ -44,7 +44,7 @@ struct CupOptions: View {
             ForEach(apps, id: \.self) { id in
                 let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
                 HStack {
-                    if let url { Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 20, height: 20) }
+                    if let url { Image(nsImage: NSWorkspace.shared.icon(forFile: url.path).thumbnail).resizable().frame(width: 20, height: 20) }
                     Text(url?.deletingPathExtension().lastPathComponent ?? id)
                     Spacer()
                     Button { set(apps.filter { $0 != id }) } label: { Image(systemName: "minus.circle.fill") }
