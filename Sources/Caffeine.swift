@@ -110,13 +110,21 @@ final class Caffeine: ObservableObject {
         hold()
         onChange()
 
-        guard isAwake else { return }
-        let everySecond = watching || settings.string(forKey: CaffeineKey.menuTime) == "exact"
-        let wait = min(everySecond || (remaining ?? 120) < 90 ? 1 : 20, max(0.05, remaining ?? 20))
+        guard let wait = nextTick(checksBattery: floor > 0) else { return }
         let next = Timer(timeInterval: wait, repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
-        next.tolerance = wait > 1 ? 2 : 0.05
+        next.tolerance = wait > 1 ? 1 : 0.05
         RunLoop.main.add(next, forMode: .common)
         timer = next
+    }
+
+    /// Seconds until something can change, or nil if nothing will by itself.
+    private func nextTick(checksBattery: Bool) -> TimeInterval? {
+        guard isAwake else { return nil }
+        guard let remaining else { return checksBattery ? 60 : nil }
+        let everySecond = watching || remaining <= 60 || settings.string(forKey: CaffeineKey.menuTime) == "exact"
+        // The time left is shown in whole minutes, so wake just as the next one starts.
+        let toNextMinute = remaining.truncatingRemainder(dividingBy: 60)
+        return min(everySecond ? 1 : toNextMinute < 1 ? toNextMinute + 60 : toNextMinute, max(0.05, remaining))
     }
 
     private func finish(_ reason: String) {
