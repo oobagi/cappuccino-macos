@@ -41,7 +41,7 @@ Unzip the download, drag **Cappuccino.app** into **Applications**, and open it.
 - Option-click the menu bar icon to start or stop.
 - Cappuccino picks up where it left off if it restarts.
 
-Closing a laptop’s lid still puts it to sleep, unless you turn on **Keep working with the lid closed** in Settings. It works while time is left and the laptop is plugged in. Unplug it with the lid closed and it goes to sleep, so it won’t run in your bag.
+Closing a laptop’s lid still puts it to sleep, unless you turn on **Keep working with the lid closed** in Settings. It works while time is left and the laptop is plugged in. Unplug it with the lid closed and it goes to sleep, so it won’t run in your bag. To keep going without a charger, turn on **On battery too**. It stops at 20%. A closed laptop can get hot, so don’t put it in a bag with this on.
 
 macOS only lets an administrator change what the lid does, so the first time you turn this on, it asks you to allow a small background helper in System Settings. Turning it off removes the helper.
 
@@ -52,7 +52,7 @@ Click the gear, or right-click the menu bar icon, and choose **Settings**.
 - Choose your own times, and which one the start button uses.
 - Stay awake whenever certain apps are open.
 - Let the screen go dark while the Mac stays awake.
-- Keep working with the lid closed, while plugged in.
+- Keep working with the lid closed, while plugged in or on battery too.
 - Stop when the battery gets low.
 - Show the time left in the menu bar as short, exact or not at all.
 - Get a notification when time runs out.
