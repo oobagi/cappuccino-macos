@@ -46,6 +46,7 @@ final class Caffeine: ObservableObject {
                 MainActor.assumeIsolated { self?.tick() }
             })
         }
+        lid.onMove = { [weak self] in self?.tick() }
         // Picks up where it left off, for example after an update.
         let saved = settings.double(forKey: CaffeineKey.session)
         if saved == -1 { session = .forever } else if saved > Date().timeIntervalSince1970 { session = .until(Date(timeIntervalSince1970: saved)) }
@@ -142,7 +143,8 @@ final class Caffeine: ObservableObject {
     /// Asks macOS to stay awake, or lets it go. macOS also lets go by itself if the app quits.
     private func hold() {
         lid.hold(isAwake && settings.bool(forKey: CaffeineKey.lidClosed))
-        let display = settings.object(forKey: CaffeineKey.displayOn) as? Bool ?? true
+        // With the lid shut there is no screen to keep on, unless another one is connected.
+        let display = (settings.object(forKey: CaffeineKey.displayOn) as? Bool ?? true) && !(lid.isShut && !lid.hasOtherScreen)
         if assertion != 0, !isAwake || display != holdsDisplay {
             IOPMAssertionRelease(assertion)
             assertion = 0
