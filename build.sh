@@ -32,9 +32,23 @@ for arch in "${archs[@]}"; do
 done
 lipo -create "${slices[@]}" -output "$bin/$name"
 strip -x "$bin/$name"
+if [[ -d Helper ]]; then
+    slices=()
+    for arch in "${archs[@]}"; do
+        swiftc -target "$arch-apple-macosx$minimum" -swift-version 5 -Osize -whole-module-optimization \
+            Helper/*.swift Sources/LidService.swift -o "$stage/helper-$arch"
+        slices+=("$stage/helper-$arch")
+    done
+    lipo -create "${slices[@]}" -output "$bin/${name}Lid"
+    strip -x "$bin/${name}Lid"
+    label=$(/usr/libexec/PlistBuddy -c "Print Label" Helper/launchd.plist)
+    mkdir -p "$app/Contents/Library/LaunchDaemons"
+    cp Helper/launchd.plist "$app/Contents/Library/LaunchDaemons/$label.plist"
+fi
 
 sign=(codesign --force --sign "${SIGN_IDENTITY:--}")
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then sign+=(--options runtime --timestamp); fi
+if [[ -d Helper ]]; then "${sign[@]}" --identifier "$label" "$bin/${name}Lid"; fi
 "${sign[@]}" "$app"
 rm -rf ".build/$name.app"
 mv "$app" ".build/$name.app"
