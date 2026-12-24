@@ -3,7 +3,8 @@ import IOKit
 import IOKit.pwr_mgt
 import ServiceManagement
 
-/// Asks the background helper to ignore the lid. The helper stops by itself on battery, or if the app goes away.
+/// Asks the background helper to ignore the lid. The helper stops by itself if the app goes away,
+/// and on battery unless that is allowed.
 @MainActor
 final class Lid {
     static let exists = shut() != nil
@@ -23,6 +24,7 @@ final class Lid {
 
     private let service = SMAppService.daemon(plistName: "\(lidServiceName).plist")
     private var connection: NSXPCConnection?
+    private var onBattery = false
 
     init() {
         guard Self.exists, let port = IONotificationPortCreate(kIOMainPortDefault) else { return }
@@ -82,13 +84,16 @@ final class Lid {
 
     private func unregister() { service.unregister { _ in } }
 
-    func hold(_ on: Bool) {
+    func hold(_ on: Bool, onBattery: Bool) {
+        let changed = onBattery != self.onBattery
+        self.onBattery = onBattery
         guard on else {
             // The helper lets go as soon as the connection ends.
             connection?.invalidate()
             connection = nil
             return
         }
+        if changed, let connection { return askBattery(connection) }
         guard connection == nil, service.status == .enabled else { return }
         let next = NSXPCConnection(machServiceName: lidServiceName, options: .privileged)
         next.remoteObjectInterface = NSXPCInterface(with: LidService.self)
@@ -106,5 +111,19 @@ final class Lid {
 
     private func ask(_ connection: NSXPCConnection) {
         (connection.remoteObjectProxyWithErrorHandler { _ in } as? LidService)?.hold(true) { _ in }
+        if onBattery { askBattery(connection) }
+    }
+
+    private func askBattery(_ connection: NSXPCConnection) {
+        let proxy = connection.remoteObjectProxyWithErrorHandler { [weak self, weak connection] _ in
+            // Right after an update, the old helper may still be running and not know this. It leaves 10 seconds after the connection ends.
+            DispatchQueue.main.async {
+                guard let self, let connection, self.connection === connection else { return }
+                self.connection = nil
+                connection.invalidate()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.onMove() }
+            }
+        }
+        (proxy as? LidService)?.allowBattery(onBattery) { _ in }
     }
 }

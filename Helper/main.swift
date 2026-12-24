@@ -31,6 +31,15 @@ let lid = LidGuard(.init(
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else { return false }
         return IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() as String? == kIOPMACPowerKey
     },
+    charge: {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] else { return nil }
+        for source in sources {
+            let details = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any]
+            if details?[kIOPSTypeKey] as? String == kIOPSInternalBatteryType { return details?[kIOPSCurrentCapacityKey] as? Int }
+        }
+        return nil
+    },
     sleepDisabled: { powerFlag("SleepDisabled") },
     setSleepDisabled: setSleepDisabled,
     lidWantsSleep: { powerFlag("AppleClamshellState") && powerFlag("AppleClamshellCausesSleep") },
@@ -54,6 +63,13 @@ final class Client: NSObject, LidService {
     func hold(_ on: Bool, reply: @escaping (Bool) -> Void) {
         DispatchQueue.main.async {
             lid.hold(on, for: ObjectIdentifier(self))
+            reply(lid.isHolding)
+        }
+    }
+
+    func allowBattery(_ on: Bool, reply: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async {
+            lid.allowBattery(on, for: ObjectIdentifier(self))
             reply(lid.isHolding)
         }
     }
@@ -106,7 +122,8 @@ if let team = ownTeam() {
     listener.resume()
 }
 
-if let source = IOPSCreateLimitedPowerNotification({ _ in lid.update() }, nil)?.takeRetainedValue() {
+// Runs when the charger or the charge changes.
+if let source = IOPSNotificationCreateRunLoopSource({ _ in lid.update() }, nil)?.takeRetainedValue() {
     CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
 }
 // After a crash, gives the app a moment to reconnect before putting things back.

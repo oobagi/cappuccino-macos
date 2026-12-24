@@ -10,6 +10,7 @@ enum CaffeineKey {
     static let displayOn = "keepsDisplayOn"
     static let batteryFloor = "batteryFloor"
     static let lidClosed = "awakeWithLidClosed"
+    static let lidOnBattery = "awakeWithLidClosedOnBattery"
     static let apps = "awakeApps"
     static let startsOnLaunch = "startsOnLaunch"
     static let notifies = "notifiesAtEnd"
@@ -142,7 +143,7 @@ final class Caffeine: ObservableObject {
 
     /// Asks macOS to stay awake, or lets it go. macOS also lets go by itself if the app quits.
     private func hold() {
-        lid.hold(isAwake && settings.bool(forKey: CaffeineKey.lidClosed))
+        lid.hold(isAwake && settings.bool(forKey: CaffeineKey.lidClosed), onBattery: settings.bool(forKey: CaffeineKey.lidOnBattery))
         // With the lid shut there is no screen to keep on, unless another one is connected.
         let display = (settings.object(forKey: CaffeineKey.displayOn) as? Bool ?? true) && !(lid.isShut && !lid.hasOtherScreen)
         if assertion != 0, !isAwake || display != holdsDisplay {
