@@ -37,7 +37,7 @@ Unzip the download, drag **Cappuccino.app** into **Applications**, and open it.
 
 ## Using Cappuccino
 
-- Click a time, or drag along the bar to pour exactly as much as you want. **∞** lasts until you stop it.
+- Click a time, or drag along the bar to pour exactly as much as you want. **∞** lasts until you stop it, and the menu bar shows a colored cup with ∞ beside it.
 - Option-click the menu bar icon to start or stop.
 - Cappuccino picks up where it left off if it restarts.
 

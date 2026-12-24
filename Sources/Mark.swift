@@ -42,8 +42,8 @@ enum Mark {
 
     static func draw(_ color: NSColor) { draw(color, level: 0.62) }
 
-    /// `level` is how full the cup is, from 0 to 1. Nil draws an empty cup.
-    static func draw(_ color: NSColor, level: Double?) {
+    /// `level` is how full the cup is, from 0 to 1. Nil draws an empty cup. `coffee` is the color inside, if not the same.
+    static func draw(_ color: NSColor, level: Double?, coffee: NSColor? = nil) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         context.saveGState()
         // Turned over, so that the rim is at the top.
@@ -60,6 +60,7 @@ enum Mark {
             context.addPath(bowl(in: rect))
             context.clip()
             let height = 1.8 + 6.4 * level
+            context.setFillColor((coffee ?? color).cgColor)
             context.fill(CGRect(x: 0, y: rect.maxY - height, width: 22, height: height))
             context.restoreGState()
         }
@@ -76,12 +77,13 @@ enum Mark {
         context.restoreGState()
     }
 
-    static func menuIcon(level: Double?) -> NSImage {
+    /// With `coffee`, the drink is in color. Otherwise the whole icon matches the menu bar.
+    static func menuIcon(level: Double?, coffee: NSColor? = nil) -> NSImage {
         let image = NSImage(size: NSSize(width: 21, height: 18), flipped: false) { _ in
-            draw(.black, level: level)
+            draw(coffee == nil ? .black : .labelColor.withAlphaComponent(1), level: level, coffee: coffee)
             return true
         }
-        image.isTemplate = true
+        image.isTemplate = coffee == nil
         return image
     }
 }
