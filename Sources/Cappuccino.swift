@@ -21,10 +21,13 @@ final class Cappuccino: Shell {
 
     override func updateItem() {
         guard let button = item.button else { return }
-        let icon = Mark.menuIcon(level: caffeine.level)
+        // In color with no end time, so it isn't left running by accident.
+        let forever = caffeine.session == .forever
+        let icon = Mark.menuIcon(level: caffeine.level, coffee: forever ? Look.color : nil)
         button.image = updater.release == nil ? icon : Look.badged(icon)
         button.title = switch (UserDefaults.standard.string(forKey: CaffeineKey.menuTime) ?? "short", caffeine.remaining) {
-        case ("off", _), (_, nil): ""
+        case ("off", _): ""
+        case (_, nil): forever ? "∞" : ""
         case ("exact", let time?): exactTime(time)
         // Rounded to hours, because macOS hides items that don't fit beside the notch.
         case (_, let time?): time > 5400 ? "\(Int((time / 3600).rounded()))h" : shortTime(time)
