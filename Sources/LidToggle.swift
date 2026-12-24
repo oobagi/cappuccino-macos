@@ -5,6 +5,7 @@ struct LidToggle: View {
     @ObservedObject var caffeine: Caffeine
     @AppStorage(CaffeineKey.lidClosed) private var lidClosed = false
     @AppStorage(CaffeineKey.lidOnBattery) private var onBattery = false
+    @State private var warns = false
     @State private var needsApproval = false
     @State private var problem: String?
 
@@ -27,11 +28,17 @@ struct LidToggle: View {
             }
         }
         if lidClosed {
-            Toggle(isOn: $onBattery) {
+            Toggle(isOn: Binding(get: { onBattery }, set: { if $0 { warns = true } else { onBattery = false } })) {
                 Text("On battery too")
                 Text("Stops at 20%. Your Mac can get hot, so don’t put it in a bag.")
             }
             .onChange(of: onBattery) { caffeine.tick() }
+            .alert("Your Mac won’t sleep in a bag", isPresented: $warns) {
+                Button("Turn On") { onBattery = true }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("While a cup is running, closing the lid won’t put your Mac to sleep, even on battery. In a bag it can get hot and drain to 20%. Stop the cup before you pack it.")
+            }
         }
     }
 
