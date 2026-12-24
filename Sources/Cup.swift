@@ -27,6 +27,7 @@ struct Cup: View {
             }
             .frame(width: bowl.width, height: bowl.height).clipShape(Bowl()).offset(x: bowl.minX, y: bowl.minY)
             Path(Mark.handle(on: bowl)).stroke(line, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .clipShape(Path(Mark.outside(bowl)), style: FillStyle(eoFill: true))
             Bowl().stroke(line, style: StrokeStyle(lineWidth: 4, lineJoin: .round))
                 .frame(width: bowl.width, height: bowl.height).offset(x: bowl.minX, y: bowl.minY)
         }
