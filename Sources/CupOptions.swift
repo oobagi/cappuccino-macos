@@ -10,9 +10,6 @@ struct CupOptions: View {
     @AppStorage(CaffeineKey.batteryFloor) private var batteryFloor = 0
     @AppStorage(CaffeineKey.startsOnLaunch) private var startsOnLaunch = false
     @AppStorage(CaffeineKey.notifies) private var notifies = false
-    @AppStorage(CaffeineKey.lidClosed) private var lidClosed = false
-    @State private var lidNeedsApproval = false
-    @State private var lidProblem: String?
     @State private var apps = UserDefaults.standard.stringArray(forKey: CaffeineKey.apps) ?? []
     @State private var draft = ""
 
@@ -34,7 +31,6 @@ struct CupOptions: View {
         }
         Section {
             Toggle("Keep the display on", isOn: $displayOn)
-            if Lid.exists { lidToggle }
             Toggle("Start when Cappuccino opens", isOn: $startsOnLaunch)
             Toggle("Notify me when time runs out", isOn: $notifies)
             Picker("Stop when the battery reaches", selection: $batteryFloor) {
@@ -59,40 +55,6 @@ struct CupOptions: View {
         } header: {
             Text("Stay awake while these apps are open")
         }
-    }
-
-    @ViewBuilder private var lidToggle: some View {
-        Toggle(isOn: Binding(get: { lidClosed }, set: setLid)) {
-            Text("Stay awake with the lid closed")
-            Text(lidProblem ?? "Only while plugged in. Unplug it and it sleeps.")
-        }
-        // Notices when it gets allowed in System Settings.
-        .task(id: lidClosed) {
-            while lidClosed, !Task.isCancelled {
-                lidNeedsApproval = caffeine.lid.needsApproval
-                caffeine.tick()
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
-        if lidClosed, lidNeedsApproval {
-            LabeledContent("Allow Cappuccino in System Settings to finish") {
-                Button("Open…") { caffeine.lid.openApproval() }
-            }
-        }
-    }
-
-    private func setLid(_ on: Bool) {
-        lidProblem = nil
-        if on {
-            do { try caffeine.lid.install() } catch {
-                lidProblem = "Couldn’t turn this on. \(error.localizedDescription)"
-                return
-            }
-        } else {
-            caffeine.lid.remove()
-        }
-        lidClosed = on
-        caffeine.tick()
     }
 
     /// Keeps the times it can read and drops the rest.

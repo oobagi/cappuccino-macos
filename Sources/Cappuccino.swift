@@ -45,10 +45,15 @@ struct CupView: View {
             header
             UpdateRow(updater: updater)
             PourBar(times: caffeine.times, level: level, pouring: $pouring) { caffeine.start($0 == .infinity ? nil : $0) }
-            Toggle(isOn: Binding(get: { displayOn }, set: { displayOn = $0; caffeine.tick() })) {
-                Text("Keep the display on").font(.label).frame(maxWidth: .infinity, alignment: .leading)
+            // Without a lid, the display is the next most useful switch. It is always in Settings.
+            if Lid.exists {
+                LidToggle(caffeine: caffeine)
+            } else {
+                Toggle(isOn: Binding(get: { displayOn }, set: { displayOn = $0; caffeine.tick() })) {
+                    Text("Keep the display on").font(.label).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(.switch).controlSize(.mini)
             }
-            .toggleStyle(.switch).controlSize(.mini)
         }
         .padding(16).frame(width: 312)
     }
