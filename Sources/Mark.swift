@@ -32,6 +32,14 @@ enum Mark {
         return path
     }
 
+    /// Everything but the bowl, with the even-odd rule. Keeps the handle's round ends from showing inside the cup.
+    static func outside(_ bowl: CGRect) -> CGPath {
+        let path = CGMutablePath()
+        path.addRect(bowl.insetBy(dx: -bowl.width, dy: -bowl.height))
+        path.addPath(Self.bowl(in: bowl))
+        return path
+    }
+
     static func draw(_ color: NSColor) { draw(color, level: 0.62) }
 
     /// `level` is how full the cup is, from 0 to 1. Nil draws an empty cup.
@@ -55,8 +63,13 @@ enum Mark {
             context.fill(CGRect(x: 0, y: rect.maxY - height, width: 22, height: height))
             context.restoreGState()
         }
-        context.addPath(bowl(in: rect))
+        context.saveGState()
+        context.addPath(outside(rect))
+        context.clip(using: .evenOdd)
         context.addPath(handle(on: rect))
+        context.strokePath()
+        context.restoreGState()
+        context.addPath(bowl(in: rect))
         context.move(to: CGPoint(x: 2.6, y: 15.9))
         context.addLine(to: CGPoint(x: 15.6, y: 15.9))
         context.strokePath()

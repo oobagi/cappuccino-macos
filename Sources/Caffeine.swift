@@ -9,6 +9,7 @@ enum CaffeineKey {
     static let menuTime = "menuTime"
     static let displayOn = "keepsDisplayOn"
     static let batteryFloor = "batteryFloor"
+    static let lidClosed = "awakeWithLidClosed"
     static let apps = "awakeApps"
     static let startsOnLaunch = "startsOnLaunch"
     static let notifies = "notifiesAtEnd"
@@ -31,6 +32,7 @@ final class Caffeine: ObservableObject {
     /// Counts every second while the panel is open.
     var watching = false { didSet { tick() } }
 
+    let lid = Lid()
     private let settings = UserDefaults.standard
     private var assertion: IOPMAssertionID = 0
     private var holdsDisplay = false
@@ -139,6 +141,7 @@ final class Caffeine: ObservableObject {
 
     /// Asks macOS to stay awake, or lets it go. macOS also lets go by itself if the app quits.
     private func hold() {
+        lid.hold(isAwake && settings.bool(forKey: CaffeineKey.lidClosed))
         let display = settings.object(forKey: CaffeineKey.displayOn) as? Bool ?? true
         if assertion != 0, !isAwake || display != holdsDisplay {
             IOPMAssertionRelease(assertion)

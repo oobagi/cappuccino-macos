@@ -35,7 +35,6 @@ final class Cappuccino: Shell {
 struct CupView: View {
     @ObservedObject var caffeine: Caffeine
     @ObservedObject var updater: Updater
-    @AppStorage(CaffeineKey.displayOn) private var displayOn = true
     @AppStorage(CaffeineKey.times) private var timesText = CaffeineKey.defaultTimes
     /// The time being poured, while dragging. Infinity means until stopped.
     @State private var pouring: TimeInterval?
@@ -45,10 +44,6 @@ struct CupView: View {
             header
             UpdateRow(updater: updater)
             PourBar(times: caffeine.times, level: level, pouring: $pouring) { caffeine.start($0 == .infinity ? nil : $0) }
-            Toggle(isOn: Binding(get: { displayOn }, set: { displayOn = $0; caffeine.tick() })) {
-                Text("Keep the display on").font(.label).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .toggleStyle(.switch).controlSize(.mini)
         }
         .padding(16).frame(width: 312)
     }

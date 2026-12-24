@@ -7,7 +7,7 @@ struct Cup: View {
     @Environment(\.accent) private var accent
     @Environment(\.colorScheme) private var scheme
 
-    static let size = CGSize(width: 66, height: 58)
+    static let size = CGSize(width: 66, height: 49)
 
     var body: some View {
         // Solid, because the parts of the outline overlap.
@@ -27,9 +27,9 @@ struct Cup: View {
             }
             .frame(width: bowl.width, height: bowl.height).clipShape(Bowl()).offset(x: bowl.minX, y: bowl.minY)
             Path(Mark.handle(on: bowl)).stroke(line, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .clipShape(Path(Mark.outside(bowl)), style: FillStyle(eoFill: true))
             Bowl().stroke(line, style: StrokeStyle(lineWidth: 4, lineJoin: .round))
                 .frame(width: bowl.width, height: bowl.height).offset(x: bowl.minX, y: bowl.minY)
-            Capsule().fill(line).frame(width: bowl.width, height: 4).offset(x: bowl.minX, y: 53)
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
         .animation(.smooth(duration: 0.35), value: active)

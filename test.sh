@@ -6,3 +6,5 @@ swiftc -swift-version 5 -parse-as-library Sources/Time.swift Tests/TimeTest.swif
 .build/time-test
 swiftc -swift-version 5 -parse-as-library Sources/Shell/*.swift Sources/Mark.swift Tests/UpdateTest.swift -o .build/update-test
 .build/update-test
+swiftc -swift-version 5 -parse-as-library Helper/LidGuard.swift Tests/LidTest.swift -o .build/lid-test
+.build/lid-test

@@ -29,8 +29,14 @@ struct CupOptions: View {
                 Text("Until You Stop It").tag(0.0)
             }
         }
+        Section("While a cup is running") {
+            Toggle(isOn: $displayOn) {
+                Text("Keep the screen on")
+                Text("When off, the screen can go dark while your Mac keeps working.")
+            }
+            if Lid.exists { LidToggle(caffeine: caffeine) }
+        }
         Section {
-            Toggle("Keep the display on", isOn: $displayOn)
             Toggle("Start when Cappuccino opens", isOn: $startsOnLaunch)
             Toggle("Notify me when time runs out", isOn: $notifies)
             Picker("Stop when the battery reaches", selection: $batteryFloor) {
