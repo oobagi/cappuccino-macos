@@ -29,7 +29,7 @@ struct CupOptions: View {
                 Text("Until You Stop It").tag(0.0)
             }
         }
-        Section("While a cup is running") {
+        Section("While Cappuccino is on") {
             Toggle(isOn: $displayOn) {
                 Text("Keep the screen on")
                 Text("When off, the screen can go dark while your Mac keeps working.")

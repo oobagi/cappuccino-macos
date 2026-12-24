@@ -30,14 +30,14 @@ struct LidToggle: View {
         if lidClosed {
             Toggle(isOn: Binding(get: { onBattery }, set: { if $0 { warns = true } else { onBattery = false } })) {
                 Text("On battery too")
-                Text("Stops at 20%. Your Mac can get hot, so don’t put it in a bag.")
+                Text("Until the battery reaches 20%. Turn Cappuccino off before you pack your Mac away.")
             }
             .onChange(of: onBattery) { caffeine.tick() }
-            .alert("Your Mac won’t sleep in a bag", isPresented: $warns) {
+            .alert("Keep running on battery with the lid closed?", isPresented: $warns) {
                 Button("Turn On") { onBattery = true }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("While a cup is running, closing the lid won’t put your Mac to sleep, even on battery. In a bag it can get hot and drain to 20%. Stop the cup before you pack it.")
+                Text("Your Mac will stay on when you close it, even when it’s unplugged. Turn Cappuccino off before you put your Mac in a backpack or case, or it could overheat.")
             }
         }
     }
