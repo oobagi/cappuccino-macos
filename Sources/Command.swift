@@ -19,6 +19,21 @@ enum Command: Equatable {
     }
 }
 
+/// What the app answers.
+struct Reply: Codable {
+    var worked = true
+    /// Everything in one sentence, for scripts and small windows.
+    var message: String
+    /// The two lines beside the cup.
+    var label = "", title = ""
+    /// How full the cup is, from 0 to 1. Nil while the Mac can sleep.
+    var level: Double?
+    /// Red, green and blue of the coffee, from 0 to 255.
+    var color: [Int] = []
+
+    static let off = Reply(message: "Off. Your Mac can sleep.", label: "Your Mac can sleep", title: "Off")
+}
+
 /// Where the command reaches the app. A socket file works over SSH, where most ways to talk to an open app don't.
 enum CommandSocket {
     static let file = URL.applicationSupportDirectory.appending(path: "Cappuccino/command.sock")

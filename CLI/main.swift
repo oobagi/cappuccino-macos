@@ -14,6 +14,16 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
+/// Draws the cup for a person, or prints one plain line for a script, a small window or a terminal without color.
+func show(_ reply: Reply) {
+    let settings = ProcessInfo.processInfo.environment
+    var window = winsize()
+    let picture = Picture(reply, fullColor: ["truecolor", "24bit"].contains(settings["COLORTERM"] ?? ""))
+    let fits = isatty(STDOUT_FILENO) == 1 && ioctl(STDOUT_FILENO, TIOCGWINSZ, &window) == 0 && Int(window.ws_col) >= picture.width
+    let hasColor = settings["NO_COLOR", default: ""].isEmpty && !["", "dumb"].contains(settings["TERM"] ?? "")
+    print(fits && hasColor ? "\n" + picture.lines.joined(separator: "\n") + "\n" : reply.message)
+}
+
 let text = CommandLine.arguments.dropFirst().joined(separator: " ")
 if ["help", "-h", "--help"].contains(text) {
     print(usage)
@@ -44,7 +54,7 @@ func openApp() -> FileHandle? {
 var connection = reach()
 if connection == nil {
     guard case .start = command else {
-        print("Off. Your Mac can sleep.")
+        show(.off)
         exit(0)
     }
     connection = openApp()
@@ -54,7 +64,6 @@ guard let connection else { fail("Couldn’t open Cappuccino. Someone has to be 
 CommandSocket.limitWait(connection)
 try? connection.write(contentsOf: Data((text.isEmpty ? "status" : text).utf8))
 shutdown(connection.fileDescriptor, SHUT_WR)
-guard let data = try? connection.readToEnd(), data.count > 2 else { fail("Cappuccino didn’t answer. Try again.") }
-let reply = String(decoding: data, as: UTF8.self)
-let message = String(reply.dropFirst(2))
-if reply.hasPrefix("0") { print(message) } else { fail(message) }
+guard let data = try? connection.readToEnd(), let reply = try? JSONDecoder().decode(Reply.self, from: data)
+else { fail("Cappuccino didn’t answer. Try again.") }
+if reply.worked { show(reply) } else { fail(reply.message) }

@@ -79,17 +79,11 @@ struct CupView: View {
 
     private var label: String {
         if let pouring { return pouring == .infinity ? "Until you stop it" : "Until " + clock(Date().addingTimeInterval(pouring)) }
-        if case .until(let end) = caffeine.session { return "Until " + clock(end) }
-        if caffeine.session == .forever { return "Until you stop it" }
-        if let app = caffeine.app { return "While \(app) is open" }
-        return caffeine.batteryLow ? "Battery low" : "Your Mac can sleep"
+        return caffeine.label
     }
 
     private var title: String {
         if let pouring { return pouring == .infinity ? "Awake" : shortTime(pouring) }
-        if let time = caffeine.remaining { return time < 600 ? exactTime(time) : shortTime(time) }
-        return caffeine.isAwake ? "Awake" : "Off"
+        return caffeine.title
     }
-
-    private func clock(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
 }

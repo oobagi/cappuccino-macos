@@ -58,6 +58,8 @@ cappuccino        # see how long is left
 
 It keeps going after you disconnect, and opens Cappuccino if it isn’t already open. Someone has to be logged in on that Mac, but the screen can be locked. Everything in Settings still applies.
 
+It draws the cup from the panel, which drains as time runs out. Scripts get one plain line instead, and so does `ssh mac cappuccino`. Use `ssh -t mac cappuccino` to see the cup.
+
 To make the command work, Cappuccino adds one line to `~/.zshenv`. Delete the line if you don’t want it, and it stays gone.
 
 ## Settings
