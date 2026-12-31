@@ -86,20 +86,37 @@ final class Caffeine: ObservableObject {
     func stop() { set(nil) }
     func toggle() { session == nil ? startQuick() : stop() }
 
-    /// Runs a command from a terminal. See `CommandServer` for the reply.
-    func run(_ command: Command) -> String {
+    /// What the panel and the terminal say beside the cup.
+    var label: String {
+        if case .until(let end) = session { return "Until " + clock(end) }
+        if session == .forever { return "Until you stop it" }
+        if let app { return "While \(app) is open" }
+        return batteryLow ? "Battery low" : Reply.off.label
+    }
+
+    var title: String {
+        if let remaining { return remaining < 600 ? exactTime(remaining) : shortTime(remaining) }
+        return isAwake ? "Awake" : Reply.off.title
+    }
+
+    /// Runs a command from a terminal.
+    func run(_ command: Command) -> Reply {
         switch command {
         case .status: tick()
         case .off: stop()
         case .start(let seconds):
             start(seconds)
-            if session == nil { return "1 The battery is too low, so your Mac can sleep." }
+            if session == nil { return Reply(worked: false, message: "The battery is too low, so your Mac can sleep.") }
         }
-        if case .until(let end) = session, let remaining {
-            return "0 Awake until \(end.formatted(date: .omitted, time: .shortened)), \(shortTime(remaining)) left."
-        }
-        if session == .forever { return "0 Awake until you turn it off." }
-        return app.map { "0 Awake while \($0) is open." } ?? "0 Off. Your Mac can sleep."
+        let color = Look.color.usingColorSpace(.sRGB) ?? Mark.color
+        return Reply(message: message, label: label, title: title, level: level,
+                     color: [color.redComponent, color.greenComponent, color.blueComponent].map { Int(($0 * 255).rounded()) })
+    }
+
+    private var message: String {
+        if case .until(let end) = session, let remaining { return "Awake until \(clock(end)), \(shortTime(remaining)) left." }
+        if session == .forever { return "Awake until you turn it off." }
+        return app.map { "Awake while \($0) is open." } ?? Reply.off.message
     }
 
     private func set(_ next: Session?) {
@@ -184,3 +201,5 @@ final class Caffeine: ObservableObject {
         return nil
     }
 }
+
+func clock(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }

@@ -4,8 +4,7 @@ import Foundation
 final class CommandServer {
     private let source: DispatchSourceRead
 
-    /// Replies are "0" if it worked or "1" if it didn't, a space, and what to print.
-    init?(answer: @escaping @MainActor (Command) -> String) {
+    init?(answer: @escaping @MainActor (Command) -> Reply) {
         let file = CommandSocket.file
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true,
                                                  attributes: [.posixPermissions: 0o700])
@@ -20,7 +19,7 @@ final class CommandServer {
             CommandSocket.limitWait(client)
             guard let data = try? client.readToEnd(), let command = Command(String(decoding: data, as: UTF8.self)) else { return }
             let reply = DispatchQueue.main.sync { MainActor.assumeIsolated { answer(command) } }
-            try? client.write(contentsOf: Data(reply.utf8))
+            if let data = try? JSONEncoder().encode(reply) { try? client.write(contentsOf: data) }
         }
         source.resume()
     }
