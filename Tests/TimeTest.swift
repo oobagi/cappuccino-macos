@@ -13,6 +13,9 @@ struct TimeTest {
         precondition(Pour.level(7200, times: times) == 0.5 && Pour.level(90000, times: times) == 0.875 && Pour.level(0, times: times) == 0)
         precondition(Pour.time(-1, times: times) == 300 && Pour.time(0.88, times: times) == 28800 && Pour.time(2, times: times) == .infinity)
         precondition(Pour.time(0, times: [60]) == 60 && Pour.time(0.5, times: [60]) == 60)
+        precondition(Command("") == .status && Command("on") == .start(nil) && Command("OFF") == .off)
+        precondition(Command("2h") == .start(7200) && Command("1h 30m") == .start(5400) && Command("45") == .start(2700))
+        precondition(Command("1h, 2h") == nil && Command("soon") == nil && Command("999h") == nil && Command("0") == nil)
         print("Reading, writing and pouring times passed.")
     }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 final class Cappuccino: Shell {
     private let caffeine = Caffeine()
+    private var commands: CommandServer?
 
     static func main() {
         let cappuccino = Cappuccino()
@@ -17,7 +18,10 @@ final class Cappuccino: Shell {
     override func quickAction() { caffeine.toggle() }
     override func willOpen() { caffeine.watching = true }
     override func didClose() { caffeine.watching = false }
-    override func start() { caffeine.onChange = { [weak self] in self?.updateItem() } }
+    override func start() {
+        caffeine.onChange = { [weak self] in self?.updateItem() }
+        commands = CommandServer { [caffeine] in caffeine.run($0) }
+    }
 
     override func updateItem() {
         guard let button = item.button else { return }

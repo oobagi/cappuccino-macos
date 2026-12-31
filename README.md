@@ -45,6 +45,25 @@ Closing a laptop’s lid still puts it to sleep, unless you turn on **Keep worki
 
 macOS only lets an administrator change what the lid does, so the first time you turn this on, it asks you to allow a small background helper in System Settings. Turning it off removes the helper.
 
+## From a terminal
+
+Great over SSH. Set it up once on each Mac:
+
+```sh
+echo /Applications/Cappuccino.app/Contents/Helpers | sudo tee /etc/paths.d/cappuccino
+```
+
+Then, in a new terminal or SSH session:
+
+```sh
+cappuccino 2h     # stay awake for a while, like 45m or 1h 30m
+cappuccino on     # until you turn it off
+cappuccino off    # let it sleep again
+cappuccino        # see how long is left
+```
+
+It keeps going after you disconnect, and opens Cappuccino if it isn’t already open. Someone has to be logged in on that Mac, but the screen can be locked. Everything in Settings still applies.
+
 ## Settings
 
 Click the gear, or right-click the menu bar icon, and choose **Settings**.
