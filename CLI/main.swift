@@ -19,9 +19,21 @@ func show(_ reply: Reply) {
     let settings = ProcessInfo.processInfo.environment
     var window = winsize()
     let picture = Picture(reply, fullColor: ["truecolor", "24bit"].contains(settings["COLORTERM"] ?? ""))
-    let fits = isatty(STDOUT_FILENO) == 1 && ioctl(STDOUT_FILENO, TIOCGWINSZ, &window) == 0 && Int(window.ws_col) >= picture.width
-    let hasColor = settings["NO_COLOR", default: ""].isEmpty && !["", "dumb"].contains(settings["TERM"] ?? "")
-    print(fits && hasColor ? "\n" + picture.lines.joined(separator: "\n") + "\n" : reply.message)
+    // Some terminals don't say how wide they are, which reads as 0.
+    let fits = isatty(STDOUT_FILENO) == 1 && ioctl(STDOUT_FILENO, TIOCGWINSZ, &window) == 0 && (window.ws_col == 0 || window.ws_col >= picture.width)
+        && !["", "dumb"].contains(settings["TERM"] ?? "")
+    let draws = (fits || isWholeSSHCommand()) && settings["NO_COLOR", default: ""].isEmpty
+    print(draws ? "\n" + picture.lines.joined(separator: "\n") + "\n" : reply.message)
+}
+
+/// Whether SSH was asked for just this, like `ssh mac cappuccino`. It gives such a command no terminal, but a person is most likely looking.
+/// The shell then hands over to the command, so SSH itself is what started it. In a script or a pipe, that is still the shell.
+func isWholeSSHCommand() -> Bool {
+    var parent = kinfo_proc()
+    var size = MemoryLayout<kinfo_proc>.stride
+    var question = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getppid()]
+    guard isatty(STDOUT_FILENO) == 0, sysctl(&question, 4, &parent, &size, nil, 0) == 0, size > 0 else { return false }
+    return withUnsafeBytes(of: parent.kp_proc.p_comm) { $0.starts(with: Array("sshd".utf8)) }
 }
 
 let text = CommandLine.arguments.dropFirst().joined(separator: " ")
