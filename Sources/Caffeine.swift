@@ -86,6 +86,22 @@ final class Caffeine: ObservableObject {
     func stop() { set(nil) }
     func toggle() { session == nil ? startQuick() : stop() }
 
+    /// Runs a command from a terminal. See `CommandServer` for the reply.
+    func run(_ command: Command) -> String {
+        switch command {
+        case .status: tick()
+        case .off: stop()
+        case .start(let seconds):
+            start(seconds)
+            if session == nil { return "1 The battery is too low, so your Mac can sleep." }
+        }
+        if case .until(let end) = session, let remaining {
+            return "0 Awake until \(end.formatted(date: .omitted, time: .shortened)), \(shortTime(remaining)) left."
+        }
+        if session == .forever { return "0 Awake until you turn it off." }
+        return app.map { "0 Awake while \($0) is open." } ?? "0 Off. Your Mac can sleep."
+    }
+
     private func set(_ next: Session?) {
         session = next
         switch next {
