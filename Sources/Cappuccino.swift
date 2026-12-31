@@ -21,6 +21,7 @@ final class Cappuccino: Shell {
     override func start() {
         caffeine.onChange = { [weak self] in self?.updateItem() }
         commands = CommandServer { [caffeine] in caffeine.run($0) }
+        CommandSetup.run()
     }
 
     override func updateItem() {

@@ -47,13 +47,7 @@ macOS only lets an administrator change what the lid does, so the first time you
 
 ## From a terminal
 
-Great over SSH. Set it up once on each Mac:
-
-```sh
-echo /Applications/Cappuccino.app/Contents/Helpers | sudo tee /etc/paths.d/cappuccino
-```
-
-Then, in a new terminal or SSH session:
+Great over SSH. There’s nothing to set up: open Cappuccino once, then in a new terminal or SSH session:
 
 ```sh
 cappuccino 2h     # stay awake for a while, like 45m or 1h 30m
@@ -63,6 +57,8 @@ cappuccino        # see how long is left
 ```
 
 It keeps going after you disconnect, and opens Cappuccino if it isn’t already open. Someone has to be logged in on that Mac, but the screen can be locked. Everything in Settings still applies.
+
+To make the command work, Cappuccino adds one line to `~/.zshenv`. Delete the line if you don’t want it, and it stays gone.
 
 ## Settings
 

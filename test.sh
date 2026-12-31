@@ -8,3 +8,5 @@ swiftc -swift-version 5 -parse-as-library Sources/Shell/*.swift Sources/Mark.swi
 .build/update-test
 swiftc -swift-version 5 -parse-as-library Helper/LidGuard.swift Tests/LidTest.swift -o .build/lid-test
 .build/lid-test
+swiftc -swift-version 5 -parse-as-library Sources/CommandSetup.swift Tests/CommandSetupTest.swift -o .build/command-setup-test
+.build/command-setup-test
