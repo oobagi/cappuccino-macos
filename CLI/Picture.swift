@@ -45,7 +45,7 @@ struct Picture {
         let code = { fullColor ? "2;" + $0.map(String.init).joined(separator: ";") : "5;\(Self.nearest($0))" }
         let colors: [Character: String] = ["c": code(coffee), "f": code(foam)]
 
-        let text = [4: "\u{1B}[2m\(reply.label)\u{1B}[0m", 5: "\u{1B}[1m\(reply.title)\u{1B}[0m"]
+        let text = [4: reply.label, 5: "\u{1B}[1m\(reply.title)\u{1B}[0m"]
         lines = stride(from: 0, to: rows.count, by: 2).map { row in
             " " + zip(rows[row], rows[row + 1]).map { Self.pixels($0, $1, colors) }.joined() + (text[row / 2].map { "    " + $0 } ?? "")
         }
